@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Jake’s Piano 2 Flash Cards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool for a 10-year-old in a college piano class; friendly, clear, not babyish
+   IDEA a stack of real index flash cards set on a grand piano: ebony band, ivory keys, felt-red hammer accent
+   PICTURE the flash card itself, large and centred, with the music symbols drawn on a staff
+   COLOUR ebony band, white/ivory card, felt red #c8102e for the main action, quiet warm greys
+   TYPE Lexend (built for easy reading) for everything; Georgia italic for dynamics marks
+   LAYOUT band with title + keyboard strip; deck chips; card; big buttons; full list folded below */
+:root{color-scheme:light;--bg:#f4f2ee;--card:#ffffff;--ink:#151413;--soft:#615d57;--line:#dcd7cf;--red:#c8102e;--redink:#ffffff;--chip:#e9e5de;--shadow:#0000000f;--ebony:#141312}
+@supports (color:light-dark(red,red)){:root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#0e0e0f);--card:light-dark(#ffffff,#1c1b1a);--ink:light-dark(#151413,#f3f0ea);--soft:light-dark(#615d57,#b4aea5);--line:light-dark(#dcd7cf,#3a3835);--red:light-dark(#c8102e,#ff5a6e);--redink:light-dark(#ffffff,#1a0004);--chip:light-dark(#e9e5de,#262523);--shadow:light-dark(#0000000f,#00000066)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Lexend,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--ebony);color:#f6f3ec;padding:22px max(5vw,16px) 0}
+header h1{margin:0;font-size:clamp(30px,5vw,44px);line-height:1.05;letter-spacing:-.02em;font-weight:700}
+header p{margin:6px 0 16px;color:#cfc9bf;font-size:16px}
+.keys{display:block;width:100%;height:46px}
+main{max-width:860px;margin:0 auto;padding:20px max(4vw,16px) 48px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:9px 15px;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip small{opacity:.7;margin-left:4px}
+.opts{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin-bottom:16px;font-size:15px;color:var(--soft)}
+.opts label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.opts input{width:20px;height:20px;accent-color:var(--red)}
+.opts label.off{opacity:.45;cursor:default}
+.prog{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--soft);margin-bottom:12px}
+.bar{flex:1;height:10px;background:var(--chip);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);width:0;transition:width .3s}
+.stage{perspective:1600px}
+.inner{display:grid;transition:transform .5s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d;cursor:pointer}
+.inner.nt{transition:none}
+.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 2px 0 var(--line),0 10px 24px var(--shadow);min-height:340px;padding:22px clamp(18px,4vw,40px) 26px;display:flex;flex-direction:column}
+.face.back{transform:rotateY(180deg)}
+.tag{font-size:14px;color:var(--soft);display:flex;justify-content:space-between;gap:10px}
+.tag b{color:var(--red);font-weight:500}
+.body{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px;padding-top:8px}
+.big{font-size:clamp(28px,5.5vw,42px);font-weight:700;line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+.mid{font-size:clamp(21px,3.6vw,27px);font-weight:500;line-height:1.3;text-wrap:balance}
+.ask{font-size:16px;color:var(--soft)}
+.art{width:min(100%,360px);height:auto;color:var(--ink)}
+.dyn{font:italic 700 clamp(64px,13vw,96px)/1 Georgia,"Times New Roman",serif;letter-spacing:-.04em}
+.alist{list-style:none;margin:0;padding:0;font-size:clamp(19px,3.2vw,23px);font-weight:500;line-height:1.35}
+.alist li{padding:3px 0}
+.pr{font-size:15px;color:var(--soft);font-style:italic;margin-top:-6px}
+.why{font-size:16px;color:var(--soft);max-width:34em;text-wrap:pretty}
+.why b{color:var(--ink);font-weight:500}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;justify-content:center}
+.btn{font:inherit;font-size:17px;font-weight:500;min-height:52px;padding:10px 22px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;flex:1 1 150px;max-width:240px}
+.btn.main{background:var(--red);border-color:var(--red);color:var(--redink)}
+.btn:hover{filter:brightness(.96)}
+.btn:focus-visible,.chip:focus-visible,.inner:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.hide{display:none!important}
+.hint{text-align:center;font-size:14px;color:var(--soft);margin-top:10px}
+.taphint{display:none}
+@media (hover:none) and (pointer:coarse){.keyhint{display:none}.taphint{display:inline}}
+details{margin-top:34px;border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;font-size:19px;font-weight:500;min-height:44px;display:flex;align-items:center}
+details p{color:var(--soft);margin:4px 0 12px;font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--soft)}
+td svg{width:150px;height:auto;display:block;color:var(--ink)}
+td .dyn{font-size:40px}
+td ul{margin:0;padding-left:18px}
+@media (prefers-reduced-motion:reduce){.inner,.bar i{transition:none}}
+@media(max-width:600px){body{font-size:16px}.chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:0 16px 4px}.chip{flex:none}.face{min-height:300px}.btn{flex-basis:120px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--soft)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Jake’s Piano 2 flash cards</h1>
+  <p>Read the card, say the answer out loud, then flip it to check.</p>
+  <svg class="keys" id="keys" preserveAspectRatio="xMinYMin slice" viewBox="0 0 1400 46" aria-hidden="true"></svg>
+</header>
+<main>
+  <div class="chips" id="chips" role="group" aria-label="Choose a deck"></div>
+  <div class="opts">
+    <label><input type="checkbox" id="auto"> Read each card aloud</label>
+    <label id="revlab"><input type="checkbox" id="rev"> Turn it around: show the meaning, say the word</label>
+  </div>
+  <div class="prog"><span id="progtxt"></span><div class="bar"><i id="bar"></i></div></div>
+  <div class="stage" id="stage">
+    <div class="inner" id="inner" tabindex="0" role="button" aria-label="Flash card. Press to flip.">
+      <div class="face front" id="front"></div>
+      <div class="face back" id="back"></div>
+    </div>
+  </div>
+  <div class="btns" id="btns">
+    <button class="btn" id="say" type="button">Read aloud</button>
+    <button class="btn main" id="flip" type="button">Flip card</button>
+    <button class="btn hide" id="nope" type="button">Not yet</button>
+    <button class="btn main hide" id="yes" type="button">Got it</button>
+  </div>
+  <div class="btns hide" id="donebtns">
+    <button class="btn" id="redo" type="button">Go again</button>
+    <button class="btn main" id="missed" type="button">Practice the missed ones</button>
+  </div>
+  <p class="hint"><span class="keyhint">Keyboard: Space flips · 1 = Not yet · 2 = Got it. </span><span class="taphint">Tap the card to flip it. </span>“Not yet” cards come back later in the round.</p>
+
+  <details id="listbox">
+    <summary>See every card in this deck as a list</summary>
+    <p>Read each question and say your answer out loud before you look at the answer. A sheet of paper works well for covering the answers.</p>
+    <table class="stack"><thead><tr><th>Ask</th><th>Answer</th></tr></thead><tbody id="list"></tbody></table>
+  </details>
+</main>
+
+<script>
+{
+/* ---------- drawing helpers ---------- */
+const L=(a,b,c,d,w=2)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke-width="${w}"/>`;
+const staff=(inner,lines=true)=>`<svg class="art" viewBox="0 0 220 90" aria-hidden="true"><g stroke="currentColor" fill="none" stroke-linecap="round">${lines?[25,35,45,55,65].map(y=>L(10,y,210,y,1.2)).join(''):''}</g><g stroke="currentColor" fill="currentColor" stroke-linecap="round">${inner}</g></svg>`;
+const head=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="7" ry="5" transform="rotate(-20 ${x} ${y})" stroke="none"/>`;
+const up=(x,y)=>head(x,y)+L(x+6.3,y-1,x+6.3,y-32,1.8);
+const dn=(x,y)=>head(x,y)+L(x-6.3,y+1,x-6.3,y+32,1.8);
+const whole=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="8.5" ry="5.5" fill="none" stroke-width="3"/>`;
+const wave=(x1,y1,x2,y2,amp=3,per=7)=>{const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy),n=Math.max(2,Math.round(len/per*2)),ux=dx/len,uy=dy/len;let p=`M${x1} ${y1}`;for(let i=1;i<=n;i++){const t=i/n,s=i===n?0:(i%2?1:-1)*amp;p+=` L${(x1+dx*t-uy*s).toFixed(1)} ${(y1+dy*t+ux*s).toFixed(1)}`}return `<path d="${p}" fill="none" stroke-width="2"/>`};
+const txt=(x,y,t,s=15)=>`<text x="${x}" y="${y}" font-size="${s}" font-style="italic" font-weight="700" font-family="Georgia,serif" stroke="none">${t}</text>`;
+const sharp=(c,y)=>L(c-4,y-14,c-4,y+16,1.6)+L(c+4,y-16,c+4,y+14,1.6)+L(c-9,y-2,c+9,y-7,3.5)+L(c-9,y+7,c+9,y+2,3.5);
+const flat=(c,y)=>L(c-5,y-26,c-5,y+6,1.8)+`<path d="M${c-5} ${y+6} C${c+10} ${y-2} ${c+8} ${y-11} ${c-5} ${y-4}" fill="none" stroke-width="2.4"/>`;
+const natural=(c,y)=>L(c-4,y-18,c-4,y+6,1.8)+L(c+4,y-6,c+4,y+18,1.8)+L(c-4,y-2,c+4,y-5,3.5)+L(c-4,y+7,c+4,y+4,3.5);
+const dyn=t=>`<div class="dyn">${t}</div>`;
+
+/* ---------- the cards ---------- */
+const C=[];
+const term=(d,name,mean,art)=>C.push({id:d+':'+name,d,t:'term',name,mean,art});
+const q=(d,qq,a,why)=>C.push({id:d+':'+qq,d,t:'q',q:qq,a,why});
+
+term('sym','Staccato','Play the notes detached, separated',staff([50,90,130,170].map(x=>up(x,50)+`<circle cx="${x}" cy="61" r="2.6" stroke="none"/>`).join('')));
+term('sym','Slur (legato)','Connect the notes smoothly',staff(up(50,55)+up(90,50)+up(130,45)+up(170,50)+`<path d="M44 66 Q110 88 176 60" fill="none" stroke-width="2"/>`));
+term('sym','Tie','Combine the rhythm values of the notes and hold for the full combined value',staff(whole(70,50)+whole(150,50)+L(110,25,110,65,1.5)+`<path d="M78 58 Q110 72 142 58" fill="none" stroke-width="2"/>`));
+term('sym','Accent','Play the note louder; emphasize it',staff(dn(110,40)+`<path d="M100 8 L120 14 L100 20" fill="none" stroke-width="2.4"/>`));
+term('sym','Tenuto','Hold the note for its full value (a slight emphasis)',staff(dn(110,40)+L(100,17,120,17,3)));
+term('sym','Fermata','Hold the note longer than its written length',staff(dn(110,40)+`<path d="M95 19 A15 15 0 0 1 125 19" fill="none" stroke-width="2.6"/><circle cx="110" cy="15" r="2.4" stroke="none"/>`));
+term('sym','Trill','Quickly alternate between two pitches',staff(dn(110,40)+txt(92,18,'tr',17)+wave(114,12,178,12,2.5,6)));
+term('sym','Glissando','Glide from the first note to the second note',staff(up(55,65)+dn(165,25)+wave(66,60,153,30)));
+term('sym','Rolled chord','Play the notes of the chord quickly from bottom to top',staff(head(125,65)+head(125,55)+head(125,45)+L(131.3,64,131.3,15,1.8)+wave(103,70,103,38,3,6)));
+term('sym','Crescendo','Play gradually louder',staff(L(30,45,190,25,2.5)+L(30,45,190,65,2.5),false));
+term('sym','Decrescendo (diminuendo)','Play gradually softer',staff(L(30,25,190,45,2.5)+L(30,65,190,45,2.5),false));
+term('sym','Ottava (8va)','Play the notes one octave (8 notes) higher, or lower if the sign is below the notes',staff(dn(80,40)+dn(140,35)+txt(18,17,'8va')+`<path d="M52 11 H196 V21" fill="none" stroke-width="1.6" stroke-dasharray="5 4"/>`));
+term('sym','Quindecima (15ma)','Play the notes two octaves higher, or lower if the sign is below the notes',staff(dn(80,40)+dn(140,35)+txt(16,17,'15ma')+`<path d="M62 11 H196 V21" fill="none" stroke-width="1.6" stroke-dasharray="5 4"/>`));
+term('sym','Natural','The note is neither sharp nor flat (a white key on the piano)',staff(natural(85,45)+up(115,45)));
+term('sym','Sharp','Raise the written note by a half step',staff(sharp(85,45)+up(115,45)));
+term('sym','Flat','Lower the written note by a half step',staff(flat(87,45)+up(115,45)));
+
+[['Adagio','Slow'],['Largo','Slow'],['Lento','Slow'],['Andante','Walking speed'],['Moderato','Moderate tempo'],['Allegretto','Medium fast'],['Allegro','Fast'],['Presto','Very fast'],['Prestissimo','Very, very fast'],['Ritardando','Slowing down'],['Accelerando','Speeding up'],['A tempo','Return to the original speed'],['Poco a poco','Little by little'],['Più','More'],['Mezzo','Half (medium)']].forEach(([n,m])=>term('tempo',n,m));
+q('tempo','Which three tempo words all mean “slow”?',['Adagio','Largo','Lento']);
+q('tempo','Put these in order from slowest to fastest: Allegro, Andante, Presto, Adagio, Allegretto, Moderato, Prestissimo',['Adagio (slow)','Andante (walking)','Moderato','Allegretto','Allegro','Presto','Prestissimo']);
+q('tempo','What does the ending “-ando” mean?','In the process of doing something','Ritard-ando = slowing down (while it happens). Acceler-ando = speeding up.');
+
+[['pp','Pianissimo','Very quiet'],['p','Piano','Quiet'],['mp','Mezzo piano','Medium quiet'],['mf','Mezzo forte','Medium loud'],['f','Forte','Loud'],['ff','Fortissimo','Very loud']].forEach(([s,n,m])=>{term('dyn',n,m,dyn(s));C[C.length-1].sign=s});
+q('dyn','Say the dynamics in order, from softest to loudest.',['pp – pianissimo','p – piano','mp – mezzo piano','mf – mezzo forte','f – forte','ff – fortissimo']);
+
+const P=[['Baroque','1600–1750',['Harpsichord','Organ','Clavichord'],['Johann Sebastian Bach','George Frideric Handel','Domenico Scarlatti','Henry Purcell','Georg Philipp Telemann']],
+['Classical','1730–1820',['Fortepiano','Harpsichord (in orchestras, mostly for opera)','Organ (still used in church music)'],['Franz Joseph Haydn','Wolfgang Amadeus Mozart','Muzio Clementi','Ludwig van Beethoven (earlier works)']],
+['Romantic','1800–1900',['Pianoforte (piano)','Organ: still in church music, and more and more as a showy solo instrument'],['Ludwig van Beethoven (later works)','Franz Schubert','Felix Mendelssohn','Robert Schumann','Frédéric Chopin','Franz Liszt','Johannes Brahms']],
+['Impressionist','1870–1910',['Piano'],['Claude Debussy','Maurice Ravel','Erik Satie']],
+['Contemporary','1900–present',['Piano','Synthesizers','Electronic keyboards'],['Aaron Copland','Béla Bartók','Elliott Carter','Leonard Bernstein','John Adams']]];
+q('hist','Name the five periods in order, oldest first.',P.map(p=>p[0]+' ('+p[1]+')'));
+P.forEach(([n,d,k,c])=>{q('hist',`About when was the ${n} period?`,d);q('hist',`Which keyboard instruments were used in the ${n} period?`,k);q('hist',`Name 3 ${n} composers.`,c,c.length>3?'Any 3 of these count.':'')});
+q('hist','Beethoven belongs to two periods. Which ones?',['Classical (his earlier works)','Romantic (his later works)']);
+q('hist','Bonus round! Beethoven’s famous Symphony No. 5 (da-da-da-DUMMM!) has an opus number. What is it? (Hint: 66 + 1)','Opus 67. Six… seven!','It’s a real fact: Beethoven’s Fifth Symphony is Opus 67. It was first played in 1808.');
+
+const S=[['Hands separately','Practice the left hand and the right hand on their own until each hand can play easily and accurately.','You can respond fully to what the music asks, hear the details, fix mistakes and polish your playing before trying hands together.'],
+['Slow tempo','Practice slowly, and don’t give in to speeding up too soon.','You avoid careless mistakes, tight muscles and bad habits.'],
+['Short fragments','Practice in short bits, about 1–2 measures, with many repetitions.','Keeps you focused while you master coordination and the musical details.'],
+['Reverse chaining','With hands together, learn the last measure first. Then add one measure at a time until you reach the beginning.','You don’t try to learn too many measures at once. It builds accurate coordination habits, and your fingers learn to move toward the next notes as you play what you’ve learned.'],
+['Ambush method','Start a new measure with one hand, then join in with the other hand at the next measure. Example: measure 11 right hand alone, add the left hand at measure 12.','Keeps the rhythm going without stopping (rhythmic continuity). Use it together with reverse chaining.'],
+['Freeze frame','At a hard spot, pause while holding the note before a leap, and don’t leave it until you know where you’re going. Then practice pausing after the leap to see where your hand naturally goes. Play without pauses once you can find the note accurately and relaxed.','Builds accuracy with relaxation in leaps and awkward hand movements.'],
+['Flex tempo','At a hard passage (or a spot where you make mistakes), slow down to a speed where you can play accurately and relaxed. Then slowly speed it up until it matches your normal tempo.','Keeps you relaxed in hard spots while your playing stays continuous. Similar benefits to freeze frame.']];
+q('prac','Name 3 practice strategies.',S.map(s=>s[0]),'Any 3 count. Be ready to explain what each one is and how it helps.');
+S.forEach(([n,w,h])=>C.push({id:'prac:'+n,d:'prac',t:'strat',name:n,what:w,how:h}));
+q('prac','Which two practice strategies are used together?',['Ambush method','Reverse chaining']);
+
+const R=[['Find your starting note','So the very first note is right and you start with confidence.'],
+['Find the lowest and highest notes in the first few measures. If they fit within 5 notes, that sets your hand position (thumb on the lowest note).','Your hand is already in place, so you don’t have to keep looking down or jumping around.'],
+['Get a sense of the rhythm and practice tricky rhythms before you start','Helps you keep a steady beat instead of stopping and starting.'],
+['Notice the key signature and any extra sharps or flats','Helps you avoid wrong notes.'],
+['Mentally practice anything that might surprise you','Fewer surprises means you can keep going without stopping.'],
+['Try to hear the music in your head before playing','You know how it should sound, so you notice mistakes.'],
+['Recognize patterns: chords, broken chords, steps and skips, intervals, scales','You read groups of notes at once instead of one at a time, which is faster.'],
+['Sometimes “follow the dots”: follow the up-and-down shape of the notes','Helps you keep moving in the right direction without stopping.'],
+['Sometimes name each note as you play','Builds accurate note reading.']];
+q('sight','Name 3 sight-reading strategies, and say how each one helps.',['Find your starting note','Find the lowest and highest notes (sets your hand position)','Feel the rhythm first','Check the key signature, sharps and flats','Mentally practice surprises','Hear it in your head first','Recognize patterns','Follow the dots (the shape of the notes)','Name each note as you play'],'Any 3 count.');
+R.forEach(([s,h],i)=>C.push({id:'sight:'+i,d:'sight',t:'strat',name:s,how:h,ask:'How does this help you sight-read?'}));
+
+const T=[['Sit with good, relaxed posture, not too close to the piano','Your arms can move freely and you don’t get tense.'],
+['Find the most natural, comfortable position for your hands','Less tension and more control.'],
+['Keep a natural curve in your fingers: not too curved, not flat','Your fingers are strong and controlled without strain.'],
+['Feel how your finger bones carry your arm’s weight into the keys','You get a full sound without pushing or forcing.'],
+['Keep your wrists free; lift the wrist to send the fingers into the keys','Efficient movement with less strain.'],
+['Let the wrist dip and relax when you play with your thumb','Keeps the hand relaxed.'],
+['As you play across the fingers, let the forearm rotate to find the best position for each finger','Each finger plays from its best position, so playing is even and efficient.']];
+q('tech','What are the three goals of good piano technique?',['Relaxation','Efficiency','Control']);
+q('tech','Name 3 technique strategies, and say how each one helps.',['Good, relaxed posture','Natural, comfortable hand position','A natural curve in the fingers','Let arm weight flow through the fingers','Free wrists that lift the fingers into the keys','Let the wrist dip for the thumb','Let the forearm rotate'],'Any 3 count.');
+T.forEach(([s,h],i)=>C.push({id:'tech:'+i,d:'tech',t:'strat',name:s,how:h,ask:'How does this help your technique?'}));
+
+const PR={'Staccato':'stuh-KAH-toh','Slur (legato)':'leh-GAH-toh','Tenuto':'teh-NOO-toh','Fermata':'fer-MAH-tah','Glissando':'glih-SAHN-doh','Crescendo':'kreh-SHEN-doh','Decrescendo (diminuendo)':'day-kreh-SHEN-doh (dih-min-yoo-EN-doh)','Ottava (8va)':'oh-TAH-vah (not “octava”)','Quindecima (15ma)':'kwin-DEH-chee-mah','Adagio':'ah-DAH-joh','Largo':'LAR-goh','Lento':'LEN-toh','Andante':'ahn-DAHN-tay','Moderato':'moh-deh-RAH-toh','Allegretto':'ah-leh-GRET-toh','Allegro':'ah-LEG-roh','Presto':'PRES-toh','Prestissimo':'pres-TEE-see-moh','Ritardando':'ree-tar-DAHN-doh','Accelerando':'ah-cheh-leh-RAHN-doh','A tempo':'ah TEM-poh','Poco a poco':'POH-koh ah POH-koh','Più':'pyoo','Mezzo':'MET-soh','Pianissimo':'pyah-NEE-see-moh','Piano':'PYAH-noh','Mezzo piano':'MET-soh PYAH-noh','Mezzo forte':'MET-soh FOR-tay','Forte':'FOR-tay','Fortissimo':'for-TEE-see-moh'};
+C.forEach(c=>{if(c.t==='term'&&PR[c.name])c.pr=PR[c.name]});
+const prH=c=>c.pr?`<div class="pr">say it: ${c.pr}</div>`:'';
+
+/* ---------- state ---------- */
+const LBL={all:'All cards',sym:'Symbols',tempo:'Tempo & terms',dyn:'Dynamics',hist:'Piano history',prac:'Practice strategies',sight:'Sight reading',tech:'Technique',miss:'Needs work'};
+let missed=new Set();
+try{missed=new Set(JSON.parse(localStorage.getItem('p2fc-missed')||'[]'))}catch(e){}
+const saveMissed=()=>{try{localStorage.setItem('p2fc-missed',JSON.stringify([...missed]))}catch(e){}};
+const st={deck:'sym',queue:[],total:0,done:0,flipped:false,rev:false,auto:false,slipped:new Set()};
+const byId=Object.fromEntries(C.map(c=>[c.id,c]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const deckCards=d=>d==='all'?C:d==='miss'?C.filter(c=>missed.has(c.id)):C.filter(c=>c.d===d);
+const hasRev=d=>['sym','tempo','dyn'].includes(d);
+
+/* ---------- rendering ---------- */
+const listHTML=a=>Array.isArray(a)?`<ul class="alist">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`:`<div class="mid">${a}</div>`;
+const sameMeaning=c=>C.filter(x=>x.t==='term'&&x.d===c.d&&x.mean===c.mean).map(x=>x.name);
+function faces(c,rev){
+  if(c.t==='term'){
+    if(rev){const names=sameMeaning(c);
+      return [`<div class="ask">Which ${c.d==='sym'?'symbol':c.d==='dyn'?'dynamic':'word'} means…</div><div class="big">${c.mean}</div>`,
+        `<div class="big">${names.join(', ')}</div>${c.art&&c.d==='sym'?c.art:c.sign?dyn(c.sign):''}`,
+        `Which ${c.d==='sym'?'symbol':'word'} means ${c.mean}?`,names.join(', ')];}
+    const front=c.art?`${c.art}<div class="ask">${c.d==='sym'?'What is this sign called, and what does it mean?':'Say the Italian name and what it means.'}</div>`:`<div class="big">${c.name}</div>${prH(c)}<div class="ask">What does it mean?</div>`;
+    return [front,`<div class="big">${c.name}</div>${prH(c)}<div class="mid">${c.mean}</div>`,c.art?(c.d==='sym'?'What is this sign called, and what does it mean?':'Say the Italian name and what it means.'):c.name+'. What does it mean?',c.name+'. '+c.mean];
+  }
+  if(c.t==='strat'){
+    const ask=c.ask||'What is it, and how does it help?';
+    return [`<div class="${c.name.length>60?'mid':'big'}">${c.name}</div><div class="ask">${ask}</div>`,
+      `${c.what?`<div class="mid">${c.what}</div>`:`<div class="mid">${c.name}</div>`}<div class="why"><b>How it helps:</b> ${c.how}</div>`,
+      c.name+'. '+ask,(c.what?c.what+' ':'')+'How it helps: '+c.how];
+  }
+  return [`<div class="${c.q.length>70?'mid':'big'}">${c.q}</div>`,`${listHTML(c.a)}${c.why?`<div class="why">${c.why}</div>`:''}`,c.q,Array.isArray(c.a)?c.a.join(', '):c.a];
+}
+let spoken=['',''];
+function show(){
+  const inner=document.getElementById('inner');
+  inner.classList.add('nt');st.flipped=false;document.getElementById('stage').classList.remove('flipped');
+  void inner.offsetWidth;requestAnimationFrame(()=>inner.classList.remove('nt'));
+  const done=!st.queue.length;
+  document.getElementById('btns').classList.toggle('hide',done);
+  document.getElementById('donebtns').classList.toggle('hide',!done);
+  const pct=st.total?Math.round(st.done/st.total*100):0;
+  document.getElementById('bar').style.width=pct+'%';
+  document.getElementById('progtxt').textContent=st.total?`${st.done} of ${st.total} learned`:'No cards here yet';
+  const F=document.getElementById('front'),B=document.getElementById('back');
+  if(done){
+    const first=st.total-st.slipped.size;
+    F.innerHTML=st.total?`<div class="tag"><span>${LBL[st.deck]}</span></div><div class="body"><div class="big">Deck finished!</div><div class="mid">${first} of ${st.total} right on the first try.</div><div class="ask">${st.slipped.size?'Practice the missed ones, or pick another deck.':'Perfect round. Try another deck or turn the cards around.'}</div></div>`
+      :`<div class="body"><div class="big">Nothing to practice here</div><div class="ask">Cards marked “Not yet” land in this deck so you can come back to them.</div></div>`;
+    B.innerHTML='';document.getElementById('missed').classList.toggle('hide',!st.slipped.size);return;
+  }
+  const c=byId[st.queue[0]],rev=st.rev&&hasRev(c.d)&&c.t==='term';
+  const [f,b,sf,sb]=faces(c,rev);spoken=[sf,sb];
+  const tag=`<div class="tag"><b>${LBL[c.d]}</b><span>${st.queue.length} to go</span></div>`;
+  F.innerHTML=tag+`<div class="body">${f}</div>`;
+  B.innerHTML=tag+`<div class="body">${b}</div>`;
+  document.getElementById('flip').classList.remove('hide');
+  document.getElementById('nope').classList.add('hide');document.getElementById('yes').classList.add('hide');
+  if(st.auto)speak(sf);
+}
+function flip(){
+  if(!st.queue.length)return;
+  st.flipped=!st.flipped;document.getElementById('stage').classList.toggle('flipped',st.flipped);
+  document.getElementById('flip').classList.toggle('hide',st.flipped);
+  document.getElementById('nope').classList.toggle('hide',!st.flipped);document.getElementById('yes').classList.toggle('hide',!st.flipped);
+  if(st.flipped&&st.auto)speak(spoken[1]);
+}
+function grade(ok){
+  if(!st.queue.length||!st.flipped)return;
+  const id=st.queue.shift();
+  if(ok){st.done++;if(!st.slipped.has(id))missed.delete(id)}
+  else{st.slipped.add(id);missed.add(id);st.queue.splice(Math.min(3,st.queue.length),0,id)}
+  saveMissed();renderChips();show();
+}
+function speak(t){try{const s=window.speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(t.replace(/–/g,' to '));u.rate=.92;u.lang='en-US';s.speak(u)}catch(e){}}
+function start(d,ids){
+  st.deck=d;const cards=ids?ids.map(i=>byId[i]):deckCards(d);
+  st.queue=shuffle(cards.map(c=>c.id));st.total=st.queue.length;st.done=0;st.slipped=new Set();
+  const rl=document.getElementById('revlab'),ok=hasRev(d)||d==='all'||d==='miss';
+  rl.classList.toggle('off',!ok);document.getElementById('rev').disabled=!ok;
+  renderChips();renderList(cards);show();
+  try{localStorage.setItem('p2fc-deck',d)}catch(e){}
+}
+function renderChips(){
+  const keys=['sym','tempo','dyn','hist','prac','sight','tech','all','miss'];
+  document.getElementById('chips').innerHTML=keys.map(k=>`<button class="chip" type="button" data-d="${k}" aria-pressed="${k===st.deck}">${LBL[k]}<small>${deckCards(k).length}</small></button>`).join('');
+}
+function renderList(cards){
+  document.getElementById('list').innerHTML=cards.map(c=>{
+    let a,b;
+    if(c.t==='term'){a=c.art?(c.d==='sym'?c.art+'What is this sign?':c.art):c.name;b=`<b>${c.name}</b>${c.pr?` <i>(say it: ${c.pr})</i>`:''}: ${c.mean}`}
+    else if(c.t==='strat'){a=c.name+(c.ask?'':' (what is it?)')+' – how does it help?';b=(c.what?c.what+' ':'')+'<b>How it helps:</b> '+c.how}
+    else{a=c.q;b=Array.isArray(c.a)?`<ul>${c.a.map(x=>`<li>${x}</li>`).join('')}</ul>`:c.a;if(c.why)b+=' '+c.why}
+    return `<tr><td data-l="Ask">${a}</td><td data-l="Answer">${b}</td></tr>`}).join('');
+}
+
+/* ---------- keyboard strip in header ---------- */
+{let s='',w=27;for(let i=0;i<52;i++)s+=`<rect x="${i*w}" y="0" width="${w-1.5}" height="46" rx="2" fill="#f7f4ec"/>`;
+for(let i=0;i<52;i++){const n=i%7;if([0,1,3,4,5].includes(n))s+=`<rect x="${i*w+w*.66}" y="0" width="${w*.62}" height="28" rx="2" fill="#141312"/>`}
+s+=`<rect x="0" y="0" width="1400" height="3" fill="#c8102e"/>`;document.getElementById('keys').innerHTML=s;}
+
+/* ---------- events ---------- */
+document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)start(b.dataset.d)});
+document.getElementById('inner').addEventListener('click',flip);
+document.getElementById('flip').addEventListener('click',flip);
+document.getElementById('yes').addEventListener('click',()=>grade(true));
+document.getElementById('nope').addEventListener('click',()=>grade(false));
+document.getElementById('say').addEventListener('click',()=>speak(spoken[st.flipped?1:0]));
+document.getElementById('redo').addEventListener('click',()=>start(st.deck));
+document.getElementById('missed').addEventListener('click',()=>start(st.deck,[...st.slipped]));
+document.getElementById('auto').addEventListener('change',e=>{st.auto=e.target.checked;if(st.auto)speak(spoken[st.flipped?1:0])});
+document.getElementById('rev').addEventListener('change',e=>{st.rev=e.target.checked;show()});
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,summary,button.chip'))return;
+  if(e.key===' '||e.key==='Enter'){if(e.target.closest('button'))return;e.preventDefault();flip()}
+  else if(e.key==='1')grade(false);else if(e.key==='2')grade(true);
+});
+let d0='sym';try{const s=localStorage.getItem('p2fc-deck');if(s&&LBL[s]&&s!=='miss')d0=s}catch(e){}
+start(d0);
+}
+</script>
+</body>
+</html>
